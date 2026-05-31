@@ -1,0 +1,602 @@
+import React, { useMemo, useState } from "react";
+
+const profile = {
+  name: "Edgar Dourado Sanca",
+  role: "Técnico Instalador de Sistemas Fotovoltaicos",
+  course: "IEFP 25079",
+  email: "edydsanca@gmail.com",
+  phone: "+351 914142613",
+  location: "Lisboa, Portugal",
+};
+
+const modules = [
+  {
+    code: "4554",
+    title: "Metrologia: introdução",
+    area: "Base técnica",
+    summary: "Introdução aos princípios fundamentais da medição técnica, incluindo unidades do Sistema Internacional, precisão, exatidão, tolerância, erro de medição, incerteza e registo de resultados. O módulo desenvolve a capacidade de interpretar medições de forma crítica e aplicar critérios de controlo dimensional em contexto oficinal e industrial.",
+    reflection: "Este módulo foi essencial para criar uma base de rigor técnico. Num contexto fotovoltaico, medir corretamente garante alinhamento de estruturas, confirmação de dimensões, validação de componentes e qualidade final da instalação."
+  },
+  {
+    code: "5311",
+    title: "Metrologia: técnicas e instrumentos",
+    area: "Base técnica",
+    summary: "Aplicação prática de instrumentos como paquímetro, micrómetro, régua graduada, esquadro, comparadores e instrumentos digitais. São trabalhadas técnicas de leitura, conservação dos equipamentos, seleção do instrumento adequado e interpretação dos resultados obtidos.",
+    reflection: "A utilização correta dos instrumentos demonstrou que a qualidade depende da capacidade de medir, comparar e confirmar. Esta competência é relevante na verificação de peças, suportes, fixações, alinhamentos e distâncias de montagem."
+  },
+  {
+    code: "4555",
+    title: "Tecnologia dos materiais",
+    area: "Materiais",
+    summary: "Estudo das propriedades dos materiais utilizados em ambiente técnico: metais ferrosos e não ferrosos, polímeros, isolantes, condutores e materiais compósitos. São analisadas propriedades mecânicas, elétricas, térmicas e químicas, bem como critérios de seleção de materiais.",
+    reflection: "A escolha correta dos materiais influencia diretamente a segurança, a durabilidade e o desempenho de qualquer instalação. Em sistemas fotovoltaicos, alumínio, aço galvanizado, cobre, isolantes e polímeros técnicos têm funções específicas."
+  },
+  {
+    code: "4556",
+    title: "Mecânica dos materiais",
+    area: "Materiais",
+    summary: "Análise de esforços como tração, compressão, flexão, torção, corte, tensão e deformação. O módulo permite compreender como peças e estruturas se comportam quando sujeitas a cargas, vibrações, peso próprio e ações exteriores.",
+    reflection: "A mecânica dos materiais é importante porque módulos e estruturas ficam expostos ao vento, peso, dilatações térmicas e esforços de fixação. A segurança estrutural começa na compreensão dos esforços envolvidos."
+  },
+  {
+    code: "4557",
+    title: "Processos de fabrico",
+    area: "Fabrico",
+    summary: "Estudo dos principais processos de transformação de materiais, incluindo fundição, conformação plástica, corte, furação, maquinação, soldadura e acabamento. Permite identificar como são obtidas peças técnicas e como avaliar a qualidade de um componente.",
+    reflection: "Conhecer os processos de fabrico permite avaliar melhor suportes, perfis, fixações, caixas, calhas e elementos metálicos usados em obra. Este conhecimento torna o técnico mais atento à qualidade dos componentes."
+  },
+  {
+    code: "4558",
+    title: "Corrosão",
+    area: "Materiais",
+    summary: "Estudo dos mecanismos de corrosão química e eletroquímica, corrosão galvânica, oxidação, influência da humidade, salinidade, temperatura e contacto entre materiais diferentes. São abordadas proteções como galvanização, pintura e revestimentos.",
+    reflection: "A corrosão é um dos maiores riscos para instalações exteriores. Estruturas, parafusos, perfis, caixas e ligações estão expostos durante anos, pelo que a escolha de materiais e proteções é fundamental para garantir durabilidade."
+  },
+  {
+    code: "4559",
+    title: "Pneumática e hidráulica",
+    area: "Sistemas industriais",
+    summary: "Introdução aos princípios de sistemas pneumáticos e hidráulicos, incluindo pressão, caudal, força, atuadores, cilindros, bombas, compressores, válvulas, tubagens e leitura de esquemas.",
+    reflection: "Este módulo alargou a visão técnica sobre sistemas industriais. A leitura de esquemas, identificação de componentes e compreensão de circuitos são competências transferíveis para manutenção e diagnóstico técnico."
+  },
+  {
+    code: "0349",
+    title: "Ambiente, segurança, higiene e saúde no trabalho",
+    area: "Segurança",
+    summary: "Identificação de perigos, avaliação de riscos, utilização de equipamentos de proteção individual e coletiva, sinalização, prevenção de acidentes, ergonomia, higiene ocupacional e responsabilidade ambiental.",
+    reflection: "A segurança é uma competência central. Em instalações fotovoltaicas existem riscos elétricos, trabalhos em altura, movimentação de cargas, ferramentas e exposição a condições meteorológicas variáveis."
+  },
+  {
+    code: "4561",
+    title: "Empresa",
+    area: "Gestão",
+    summary: "Compreensão do funcionamento de uma empresa, estrutura organizacional, comunicação interna e externa, relação com clientes, responsabilidade individual, trabalho em equipa, produtividade e ética profissional.",
+    reflection: "Ser técnico não significa apenas executar tarefas. É necessário comunicar bem, cumprir objetivos, representar a empresa perante o cliente e contribuir para a qualidade do serviço."
+  },
+  {
+    code: "4562",
+    title: "Qualidade e fiabilidade",
+    area: "Gestão",
+    summary: "Estudo de qualidade, fiabilidade, controlo, inspeção, melhoria contínua, rastreabilidade, não conformidades, procedimentos de verificação e documentação técnica.",
+    reflection: "Qualidade é executar corretamente, verificar cada etapa, documentar o trabalho e corrigir desvios antes que se tornem falhas. Em sistemas fotovoltaicos, a fiabilidade deve manter-se durante muitos anos."
+  },
+  {
+    code: "4563",
+    title: "Preparação, planeamento e orçamentação",
+    area: "Gestão",
+    summary: "Preparação de obra, análise de necessidades, previsão de materiais, organização de tarefas, gestão de tempos, estimativa de custos, elaboração de orçamentos e planeamento de recursos.",
+    reflection: "Uma instalação bem-sucedida começa antes da montagem. Planear materiais, ferramentas, tempos, acessos, segurança e sequência de trabalho evita atrasos, desperdícios e retrabalho."
+  },
+  {
+    code: "4564",
+    title: "Gestão da manutenção: introdução",
+    area: "Manutenção",
+    summary: "Introdução à manutenção preventiva, corretiva e preditiva, diagnóstico de avarias, planeamento de intervenções, registos de manutenção e importância da continuidade operacional.",
+    reflection: "Nos sistemas fotovoltaicos, a manutenção garante rendimento, segurança e vida útil. Limpeza, inspeção visual, verificação de ligações e análise de produção são ações fundamentais."
+  },
+  {
+    code: "4565",
+    title: "Gestão de projeto",
+    area: "Gestão",
+    summary: "Estudo das fases de projeto, definição de objetivos, planeamento de tarefas, gestão de recursos, controlo de prazos, identificação de riscos, comunicação e avaliação de resultados.",
+    reflection: "A instalação fotovoltaica pode ser vista como um projeto técnico com objetivos, prazos, materiais, equipa, riscos e critérios de qualidade. Organização e comunicação são decisivas."
+  },
+  {
+    code: "4566",
+    title: "Desenho técnico: CAD, desenho geométrico e geometria descritiva",
+    area: "Desenho técnico",
+    summary: "Introdução às normas de desenho técnico, representação gráfica, escalas, projeções, geometria, organização do desenho e utilização de ferramentas CAD.",
+    reflection: "O desenho técnico é uma linguagem profissional. Interpretar esquemas, layouts, plantas e desenhos de montagem reduz erros e permite executar com maior precisão."
+  },
+  {
+    code: "4567",
+    title: "Desenho técnico: representação e cotagem de peças",
+    area: "Desenho técnico",
+    summary: "Representação de peças através de vistas, cortes, secções, cotagem, tolerâncias, escalas e indicação de detalhes técnicos.",
+    reflection: "A leitura correta de cotas evita erros de montagem. Em contexto fotovoltaico, esta competência é útil para suportes, perfis, fixações, distâncias e requisitos de instalação."
+  },
+  {
+    code: "4568",
+    title: "Desenho técnico: elementos de ligação e desenho esquemático",
+    area: "Desenho técnico",
+    summary: "Representação de ligações mecânicas e elétricas, simbologia técnica, ligações aparafusadas, rebitadas, soldadas, encaixes e interpretação de esquemas.",
+    reflection: "As ligações são pontos críticos de segurança. Fixações, conectores, ligações elétricas e estruturas devem ser entendidos como partes de um sistema que exige continuidade e fiabilidade."
+  },
+  {
+    code: "4569",
+    title: "Desenho técnico: noções de construção civil",
+    area: "Desenho técnico",
+    summary: "Leitura de plantas, cortes, alçados, coberturas, escalas, zonas técnicas, acessos, elementos construtivos e representação de edifícios.",
+    reflection: "Para instalar painéis solares é essencial compreender o edifício. Plantas, coberturas, inclinações, acessos e zonas técnicas influenciam a segurança e a viabilidade da obra."
+  },
+  {
+    code: "4570",
+    title: "Serralharia de bancada: operações elementares",
+    area: "Oficina",
+    summary: "Execução de marcação, corte, limagem, furação, dobragem, ajuste, acabamento e utilização segura de ferramentas de bancada.",
+    reflection: "A serralharia reforçou a importância da prática manual, do acabamento e do método. Mesmo em instalações modernas, o técnico precisa de saber ajustar e preparar materiais com precisão."
+  },
+  {
+    code: "4571",
+    title: "Maquinação: operações elementares",
+    area: "Oficina",
+    summary: "Operações básicas de maquinação, como furação, torneamento, fresagem, preparação de ferramentas, parâmetros de corte, fixação de peças e segurança em máquinas-ferramenta.",
+    reflection: "A maquinação mostrou que precisão, segurança e preparação são inseparáveis. Compreender estes processos ajuda a valorizar a qualidade das peças e a respeitar tolerâncias."
+  },
+  {
+    code: "4572",
+    title: "Processos de ligação",
+    area: "Oficina",
+    summary: "Métodos de ligação de materiais, incluindo aparafusamento, rebitagem, soldadura, colagem técnica, encaixes e ligações estruturais.",
+    reflection: "As ligações determinam a segurança de uma estrutura. Em sistemas fotovoltaicos, parafusos, grampos, perfis, conectores e uniões devem ser escolhidos e montados corretamente."
+  },
+  {
+    code: "4573",
+    title: "Eletricidade",
+    area: "Eletricidade",
+    summary: "Grandezas elétricas fundamentais: tensão, corrente, resistência, potência e energia. Inclui corrente contínua e alternada, Lei de Ohm, efeito de Joule, associações série/paralelo, medições elétricas e esquemas simples.",
+    reflection: "A eletricidade é a base dos sistemas fotovoltaicos. Este módulo permitiu compreender circulação de energia, cálculos elétricos, proteções e importância das medições."
+  },
+  {
+    code: "4574",
+    title: "Instalações elétricas industriais",
+    area: "Eletricidade",
+    summary: "Constituição e funcionamento de instalações elétricas industriais, incluindo distribuição, proteções, comando, potência, cablagem, identificação de circuitos e leitura de esquemas.",
+    reflection: "Cablagem bem executada, identificação clara e proteções adequadas são essenciais para segurança e manutenção. Esta competência é útil na integração fotovoltaica com quadros elétricos."
+  },
+  {
+    code: "4586",
+    title: "Quadros elétricos",
+    area: "Eletricidade",
+    summary: "Montagem e organização de quadros elétricos com disjuntores, interruptores diferenciais, contactores, bornes, barramentos, identificação de condutores e distribuição de circuitos.",
+    reflection: "Um quadro elétrico bem montado demonstra profissionalismo. Organização interna, identificação e escolha correta de proteções facilitam o diagnóstico e reduzem riscos."
+  },
+  {
+    code: "4579",
+    title: "Energia",
+    area: "Energia",
+    summary: "Conceitos fundamentais de energia: cinética, potencial, térmica, elétrica, mecânica, química, primária, secundária e útil. Inclui transformações de energia, rendimento, perdas, potência, trabalho e calor.",
+    reflection: "Compreender energia ajuda a interpretar produção, consumo, eficiência e sustentabilidade. Num sistema fotovoltaico, a energia solar é convertida em energia elétrica, mas existem perdas e limites de rendimento."
+  },
+  {
+    code: "0854",
+    title: "Energia solar",
+    area: "Fotovoltaico",
+    summary: "Radiação solar, irradiância, orientação, inclinação, sombreamento, perdas, localização geográfica, variação diária e sazonal da produção.",
+    reflection: "A instalação começa antes da montagem dos painéis. Analisar sombras, orientação, inclinação e exposição solar é decisivo para garantir boa produção."
+  },
+  {
+    code: "7854",
+    title: "Sistemas solares fotovoltaicos",
+    area: "Fotovoltaico",
+    summary: "Sistemas ligados à rede, isolados e híbridos, incluindo módulos, strings, inversores, baterias, proteções, cablagem, monitorização e funcionamento global.",
+    reflection: "Este módulo consolidou a visão integrada do sistema fotovoltaico. Cada componente influencia o desempenho global e deve ser compatível, bem instalado e corretamente protegido."
+  },
+  {
+    code: "8854",
+    title: "Módulos solares fotovoltaicos",
+    area: "Fotovoltaico",
+    summary: "Células solares, potência nominal, tensão, corrente, curvas características, associação série/paralelo, conectores MC4, fixação mecânica, transporte, temperatura e sombreamento.",
+    reflection: "Os módulos exigem cuidado técnico elevado. Transporte incorreto, má fixação, sombreamento parcial ou ligações mal executadas podem reduzir rendimento e comprometer segurança."
+  },
+  {
+    code: "9854",
+    title: "Projeto solar: dimensionamento",
+    area: "Fotovoltaico",
+    summary: "Dimensionamento técnico através da análise de consumos, potência necessária, espaço disponível, orientação, inclinação, seleção de módulos, inversores, proteções, baterias e estimativa de produção.",
+    reflection: "Um sistema eficiente não depende apenas de instalar muitos painéis. É necessário adaptar a solução ao consumo, espaço, orientação, orçamento e equipamentos disponíveis."
+  },
+  {
+    code: "0954",
+    title: "Projeto solar: construção e instalação",
+    area: "Fotovoltaico",
+    summary: "Preparação da obra, montagem de estrutura, fixação de módulos, cablagem DC e AC, ligação de inversores, instalação de proteções, ensaios, verificação final, comissionamento e documentação técnica.",
+    reflection: "Este módulo aproxima a formação da realidade profissional. A instalação exige organização, segurança, leitura técnica, capacidade manual, conhecimento elétrico e validação final."
+  }
+];
+
+const skills = [
+  "Instalação fotovoltaica",
+  "Eletricidade industrial",
+  "Quadros elétricos",
+  "Segurança no trabalho",
+  "Metrologia técnica",
+  "Planeamento de obra",
+  "Manutenção técnica",
+  "Relatórios técnicos",
+];
+
+const solarGallery = [
+  {
+    title: "Cobertura residencial",
+    text: "Módulos fotovoltaicos instalados em cobertura inclinada.",
+    img: "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1200&q=90"
+  },
+  {
+    title: "Central fotovoltaica",
+    text: "Produção solar em larga escala com alinhamento técnico dos módulos.",
+    img: "https://images.unsplash.com/photo-1497440001374-f26997328c1b?auto=format&fit=crop&w=1200&q=90"
+  },
+  {
+    title: "Instalação em telhado",
+    text: "Integração dos painéis solares na estrutura do edifício.",
+    img: "https://images.unsplash.com/photo-1559302504-64aae6ca6b6d?auto=format&fit=crop&w=1200&q=90"
+  },
+  {
+    title: "Manutenção solar",
+    text: "Inspeção visual, verificação de módulos e análise de produção.",
+    img: "https://images.unsplash.com/photo-1613665813446-82a78c468a1d?auto=format&fit=crop&w=1200&q=90"
+  },
+  {
+    title: "Energia limpa",
+    text: "Solução técnica orientada para eficiência e sustentabilidade.",
+    img: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=1200&q=90"
+  },
+  {
+    title: "Campo solar",
+    text: "Organização modular, orientação e aproveitamento da radiação solar.",
+    img: "https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=1200&q=90"
+  }
+];
+
+const technologies = [
+  {
+    title: "Módulos fotovoltaicos",
+    text: "Captação da radiação solar e conversão em energia elétrica em corrente contínua.",
+    img: "https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=1000&q=90"
+  },
+  {
+    title: "Inversores solares",
+    text: "Conversão de corrente contínua em corrente alternada para utilização na instalação elétrica.",
+    img: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=1000&q=90"
+  },
+  {
+    title: "Estruturas de fixação",
+    text: "Suporte mecânico dos módulos, garantindo estabilidade, alinhamento e resistência exterior.",
+    img: "https://images.unsplash.com/photo-1559302504-64aae6ca6b6d?auto=format&fit=crop&w=1000&q=90"
+  },
+  {
+    title: "Proteções elétricas",
+    text: "Dispositivos de segurança DC/AC para proteger pessoas, equipamentos e circuitos.",
+    img: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1000&q=90"
+  }
+];
+
+function validatePortfolioData() {
+  console.assert(modules.length === 29, `Esperado: 29 módulos. Recebido: ${modules.length}.`);
+  console.assert(new Set(modules.map((module) => module.code + module.title)).size === modules.length, "Existem módulos duplicados.");
+  console.assert(solarGallery.length >= 6, "A galeria solar deve ter pelo menos 6 imagens.");
+  console.assert(technologies.length >= 4, "A secção de tecnologias deve ter pelo menos 4 cartões.");
+}
+
+validatePortfolioData();
+
+function SectionHeader({ eyebrow, title, text, dark = false }) {
+  return (
+    <div className="mx-auto mb-14 max-w-3xl text-center">
+      <p className={`mb-3 text-sm font-medium ${dark ? "text-white/60" : "text-neutral-500"}`}>{eyebrow}</p>
+      <h2 className={`text-4xl font-semibold tracking-[-0.04em] md:text-6xl ${dark ? "text-white" : "text-neutral-950"}`}>{title}</h2>
+      {text && <p className={`mx-auto mt-5 max-w-2xl text-lg font-light leading-8 ${dark ? "text-white/60" : "text-neutral-500"}`}>{text}</p>}
+    </div>
+  );
+}
+
+function ImageCard({ title, text, img, large = false }) {
+  return (
+    <article className="overflow-hidden rounded-[2rem] bg-neutral-100 transition duration-300 hover:scale-[1.01]">
+      <img src={img} alt={title} className={`${large ? "h-80 md:h-[28rem]" : "h-72"} w-full object-cover`} />
+      <div className="p-7">
+        <h3 className="text-2xl font-semibold tracking-[-0.03em] text-neutral-950">{title}</h3>
+        <p className="mt-3 font-light leading-7 text-neutral-500">{text}</p>
+      </div>
+    </article>
+  );
+}
+
+export default function App() {
+  const [showModules, setShowModules] = useState(false);
+  const [selected, setSelected] = useState(modules[0]);
+  const [query, setQuery] = useState("");
+  const [area, setArea] = useState("Todos");
+
+  const areas = useMemo(() => ["Todos", ...Array.from(new Set(modules.map((module) => module.area)))], []);
+
+  const filteredModules = useMemo(() => {
+    const normalizedQuery = query.toLowerCase().trim();
+    return modules.filter((module) => {
+      const matchesArea = area === "Todos" || module.area === area;
+      const matchesQuery =
+        !normalizedQuery ||
+        module.title.toLowerCase().includes(normalizedQuery) ||
+        module.code.includes(normalizedQuery) ||
+        module.area.toLowerCase().includes(normalizedQuery);
+
+      return matchesArea && matchesQuery;
+    });
+  }, [query, area]);
+
+  return (
+    <main className="min-h-screen bg-white text-neutral-950 antialiased">
+      <nav className="fixed inset-x-0 top-0 z-50 border-b border-black/5 bg-white/80 backdrop-blur-2xl">
+        <div className="mx-auto flex h-12 max-w-6xl items-center justify-between px-5">
+          <a href="#inicio" className="text-sm font-medium text-neutral-950">Edgar Sanca</a>
+          <div className="hidden items-center gap-8 text-xs text-neutral-500 md:flex">
+            <a href="#perfil" className="hover:text-neutral-950">Perfil</a>
+            <a href="#formacao" className="hover:text-neutral-950">Formação</a>
+            <a href="#projetos" className="hover:text-neutral-950">Projetos</a>
+            <a href="#competencias" className="hover:text-neutral-950">Competências</a>
+          </div>
+          <a href="#contactos" className="rounded-full bg-neutral-950 px-4 py-1.5 text-xs font-medium text-white hover:bg-neutral-700">Contactar</a>
+        </div>
+      </nav>
+
+      <section id="inicio" className="px-5 pt-28 md:pt-36">
+        <div className="mx-auto max-w-6xl text-center">
+          <p className="mb-5 text-sm font-medium text-neutral-500">Formação IEFP 25079 · Lisboa, Portugal</p>
+          <h1 className="mx-auto max-w-5xl text-5xl font-semibold leading-[1.02] tracking-[-0.065em] text-neutral-950 md:text-8xl">
+            Técnico Instalador de Sistemas Fotovoltaicos.
+          </h1>
+          <p className="mx-auto mt-6 max-w-3xl text-xl font-light leading-8 text-neutral-500 md:text-2xl md:leading-10">
+            Portfólio profissional de {profile.name}, desenvolvido para apresentar competências técnicas em instalação, manutenção, segurança, eletricidade e documentação de sistemas solares.
+          </p>
+          <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+            <a href="#formacao" className="rounded-full bg-blue-600 px-7 py-3 text-base font-medium text-white hover:bg-blue-500">Ver formação</a>
+            <a href="#contactos" className="rounded-full border border-black/10 px-7 py-3 text-base font-medium text-blue-600 hover:bg-neutral-100">Contactar</a>
+          </div>
+        </div>
+
+        <div className="mx-auto mt-16 max-w-7xl overflow-hidden rounded-[2rem] bg-neutral-100">
+          <img
+            src="https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=1800&q=90"
+            alt="Instalação fotovoltaica"
+            className="h-[300px] w-full object-cover md:h-[560px]"
+          />
+        </div>
+
+        <div className="mx-auto mt-6 grid max-w-6xl gap-3 md:grid-cols-4">
+          {[
+            [modules.length.toString(), "Módulos técnicos"],
+            ["IEFP", "Formação certificada"],
+            ["FV", "Especialização solar"],
+            ["Lisboa", "Disponibilidade"],
+          ].map(([value, label]) => (
+            <div key={label} className="rounded-3xl bg-neutral-100 p-7 text-center">
+              <div className="text-4xl font-semibold tracking-[-0.04em] text-neutral-950">{value}</div>
+              <div className="mt-1 text-sm text-neutral-500">{label}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 py-28">
+        <SectionHeader
+          eyebrow="Galeria solar"
+          title="Energia solar em destaque."
+          text="Uma presença visual mais forte, alinhada com um portfólio técnico fotovoltaico moderno e profissional."
+        />
+        <div className="grid gap-5 md:grid-cols-2">
+          {solarGallery.map((item, index) => (
+            <ImageCard key={item.title} {...item} large={index < 2} />
+          ))}
+        </div>
+      </section>
+
+      <section id="perfil" className="mx-auto max-w-6xl px-5 py-28">
+        <SectionHeader
+          eyebrow="Perfil profissional"
+          title="Simples. Técnico. Profissional."
+          text="Uma apresentação limpa e direta, focada no que interessa a recrutadores: competências, método de trabalho, segurança e capacidade de execução."
+        />
+        <div className="grid gap-4 md:grid-cols-4">
+          {[
+            ["Área", profile.role],
+            ["Método", "Preparar, executar, medir, verificar e documentar."],
+            ["Objetivo", "Integrar equipas de instalação e manutenção fotovoltaica."],
+            ["Valores", "Rigor, segurança, responsabilidade e melhoria contínua."],
+          ].map(([title, text]) => (
+            <div key={title} className="rounded-[2rem] bg-neutral-100 p-7 transition hover:bg-neutral-200/70">
+              <p className="mb-3 text-xs font-medium uppercase tracking-[0.18em] text-neutral-400">{title}</p>
+              <p className="text-base font-light leading-7 text-neutral-800">{text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="formacao" className="relative overflow-hidden bg-neutral-950 px-5 py-28 text-white">
+        <img
+          src="https://images.unsplash.com/photo-1497440001374-f26997328c1b?auto=format&fit=crop&w=1800&q=90"
+          alt="Campo solar"
+          className="absolute inset-0 h-full w-full object-cover opacity-[0.08]"
+        />
+        <div className="absolute inset-0 bg-neutral-950/90" />
+        <div className="relative mx-auto max-w-6xl">
+          <SectionHeader
+            eyebrow="Formação técnica"
+            title="Todos os módulos. Sem ruído visual."
+            text="A lista de módulos abre apenas quando necessário, mantendo o site leve, elegante e adequado para telemóvel."
+            dark
+          />
+
+          <div className="text-center">
+            <button
+              onClick={() => setShowModules((value) => !value)}
+              className="rounded-full bg-white px-7 py-3 text-base font-medium text-neutral-950 transition hover:bg-neutral-200"
+            >
+              {showModules ? "Ocultar módulos" : "Ver módulos da formação"}
+            </button>
+          </div>
+
+          {showModules && (
+            <div className="mt-10 grid overflow-hidden rounded-[2rem] bg-white text-neutral-950 md:grid-cols-[340px_1fr]">
+              <aside className="border-b border-black/10 bg-neutral-100 p-4 md:border-b-0 md:border-r">
+                <div className="mb-4 grid gap-3">
+                  <input
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="Pesquisar módulo"
+                    className="rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500"
+                  />
+                  <select
+                    value={area}
+                    onChange={(event) => setArea(event.target.value)}
+                    className="rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500"
+                  >
+                    {areas.map((item) => <option key={item}>{item}</option>)}
+                  </select>
+                </div>
+                <div className="max-h-[370px] space-y-2 overflow-y-auto pr-1">
+                  {filteredModules.map((module) => (
+                    <button
+                      key={`${module.code}-${module.title}`}
+                      onClick={() => setSelected(module)}
+                      className={`w-full rounded-2xl p-4 text-left transition ${selected.code === module.code ? "bg-neutral-950 text-white" : "bg-white text-neutral-800 hover:bg-neutral-200"}`}
+                    >
+                      <div className="text-xs font-medium uppercase tracking-[0.16em] opacity-50">{module.code} · {module.area}</div>
+                      <div className="mt-1 text-sm font-medium leading-snug">{module.title}</div>
+                    </button>
+                  ))}
+                </div>
+              </aside>
+
+              <article className="p-6 md:p-10">
+                <p className="mb-3 text-sm font-medium text-neutral-500">{selected.area}</p>
+                <h3 className="text-4xl font-semibold tracking-[-0.04em] md:text-6xl">{selected.title}</h3>
+                <div className="mt-9 grid gap-4 md:grid-cols-2">
+                  <div className="rounded-[2rem] bg-neutral-100 p-7">
+                    <h4 className="mb-3 text-xs font-medium uppercase tracking-[0.18em] text-neutral-400">Resumo</h4>
+                    <p className="font-light leading-8 text-neutral-700">{selected.summary}</p>
+                  </div>
+                  <div className="rounded-[2rem] bg-neutral-100 p-7">
+                    <h4 className="mb-3 text-xs font-medium uppercase tracking-[0.18em] text-neutral-400">Reflexão profissional</h4>
+                    <p className="font-light leading-8 text-neutral-700">{selected.reflection}</p>
+                  </div>
+                </div>
+              </article>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section id="projetos" className="mx-auto max-w-6xl px-5 py-28">
+        <SectionHeader
+          eyebrow="Evidência prática"
+          title="Projetos apresentados com clareza."
+          text="Área preparada para fotografias reais de instalações, quadros elétricos, ligações MC4, medições, relatórios e comissionamento."
+        />
+        <div className="grid gap-5 md:grid-cols-3">
+          {[
+            ["Instalação fotovoltaica", "Montagem de estrutura, módulos e cablagem DC/AC.", "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=90"],
+            ["Quadros e proteções", "Organização, identificação e proteção de circuitos.", "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=90"],
+            ["Manutenção técnica", "Inspeção, limpeza, medições, diagnóstico e relatório técnico.", "https://images.unsplash.com/photo-1613665813446-82a78c468a1d?auto=format&fit=crop&w=900&q=90"],
+          ].map(([title, text, img]) => (
+            <ImageCard key={title} title={title} text={text} img={img} />
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-neutral-950 px-5 py-28 text-white">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeader
+            eyebrow="Tecnologias"
+            title="Componentes essenciais de um sistema fotovoltaico."
+            text="Uma secção visual para apresentar os principais elementos técnicos de uma instalação solar moderna."
+            dark
+          />
+          <div className="grid gap-5 md:grid-cols-2">
+            {technologies.map((item) => (
+              <ImageCard key={item.title} {...item} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="competencias" className="bg-neutral-100 px-5 py-28">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeader eyebrow="Competências" title="Competências técnicas adquiridas." />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {skills.map((skill) => (
+              <div key={skill} className="rounded-[2rem] bg-white p-7 shadow-sm transition hover:shadow-md">
+                <p className="text-lg font-medium leading-7 text-neutral-950">{skill}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="px-5 py-28">
+        <div className="mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] bg-neutral-950 text-white">
+          <div className="relative min-h-[520px]">
+            <img
+              src="https://images.unsplash.com/photo-1497440001374-f26997328c1b?auto=format&fit=crop&w=1800&q=90"
+              alt="Central fotovoltaica panorâmica"
+              className="absolute inset-0 h-full w-full object-cover opacity-70"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-8 md:p-14">
+              <p className="mb-4 text-sm font-medium text-white/70">Energia solar · Eficiência · Futuro</p>
+              <h2 className="max-w-3xl text-4xl font-semibold tracking-[-0.04em] md:text-7xl">
+                Construir um futuro mais sustentável através da energia solar.
+              </h2>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="contactos" className="mx-auto max-w-6xl px-5 py-28">
+        <SectionHeader
+          eyebrow="Contacto"
+          title="Disponível para oportunidades técnicas."
+          text="Contacto profissional para recrutamento, estágio, colaboração técnica ou oportunidades na área fotovoltaica."
+        />
+        <div className="grid gap-8 rounded-[2rem] bg-neutral-100 p-6 md:grid-cols-[1.2fr_0.8fr] md:p-10">
+          <form action="https://formsubmit.co/edydsanca@gmail.com" method="POST" className="grid gap-4">
+            <input type="hidden" name="_subject" value="Nova mensagem do portfólio técnico" />
+            <input type="hidden" name="_captcha" value="true" />
+            <input required name="name" placeholder="Nome" className="rounded-2xl border border-black/10 bg-white px-5 py-4 outline-none focus:border-blue-500" />
+            <input required type="email" name="email" placeholder="Email" className="rounded-2xl border border-black/10 bg-white px-5 py-4 outline-none focus:border-blue-500" />
+            <input name="subject" placeholder="Assunto" className="rounded-2xl border border-black/10 bg-white px-5 py-4 outline-none focus:border-blue-500" />
+            <textarea required name="message" placeholder="Mensagem" rows={5} className="rounded-2xl border border-black/10 bg-white px-5 py-4 outline-none focus:border-blue-500" />
+            <button className="rounded-full bg-blue-600 px-7 py-4 font-medium text-white hover:bg-blue-500">Enviar mensagem</button>
+          </form>
+          <div className="space-y-7">
+            {[
+              ["Email", profile.email],
+              ["Telefone", profile.phone],
+              ["Localização", profile.location],
+              ["Formação", profile.course],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <p className="text-xs font-medium uppercase tracking-[0.18em] text-neutral-400">{label}</p>
+                <p className="mt-2 text-lg font-medium text-neutral-950">{value}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="border-t border-black/5 px-5 py-8 text-center text-sm text-neutral-400">
+        © 2026 · {profile.name} · {profile.role}
+      </footer>
+    </main>
+  );
+}
